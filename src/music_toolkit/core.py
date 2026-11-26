@@ -1,6 +1,7 @@
 """Proposed interfaces for transcription and score transposition.
 
-Note and semitone validation and MusicXML score generation are implemented.
+Note validation, semitone validation, transposition, and MusicXML generation
+are implemented.
 """
 
 from math import floor, isfinite
@@ -119,6 +120,7 @@ def transpose_notes(notes: list[Note], semitones: int) -> list[Note]:
         list[Note]: New notes with shifted pitches and unchanged times.
 
     Raises:
+        TypeError: If semitones is not an integer or is a boolean.
         ValueError: If a resulting MIDI pitch is outside the range 0 to 127.
 
     Examples:
@@ -126,9 +128,21 @@ def transpose_notes(notes: list[Note], semitones: int) -> list[Note]:
         [{'pitch': 62, 'start': 0.0, 'end': 0.5}]
 
     Note:
-        This function is not implemented yet.
+        The input list and its note dictionaries are not modified.
     """
-    raise NotImplementedError
+    validate_semitones(semitones)
+    transposed_notes: list[Note] = []
+    for index, note in enumerate(notes):
+        pitch = note["pitch"] + semitones
+        if not 0 <= pitch <= 127:
+            raise ValueError(
+                f"notes[{index}]: transposed pitch must be between 0 and 127 "
+                f"(got {pitch})"
+            )
+        transposed_note = note.copy()
+        transposed_note["pitch"] = pitch
+        transposed_notes.append(transposed_note)
+    return transposed_notes
 
 
 def summarize_transposition(
