@@ -6,13 +6,13 @@
 
 ## 1. What it does
 
-MelodifyAI는 악기를 배우는 학생과 취미 연주자가 짧은 연주를 채보하고 원하는 음높이로 바꾸는 작업을 돕는 것을 목표로 합니다. 현재 음표 정보 검증과 음표 목록을 이용한 MusicXML 악보 생성·저장을 지원합니다.
+MelodifyAI는 악기를 배우는 학생과 취미 연주자가 짧은 연주를 채보하고 원하는 음높이로 바꾸는 작업을 돕는 것을 목표로 합니다. 현재 음표와 반음 이동 값 검증, 변환 전후 음높이 비교, MusicXML 악보 생성·저장을 지원합니다.
 
 ### 핵심 기능과 처리 순서
 
 1. **음원 입력 및 검증:** 사용자가 제공하는 30초 이내의 단일 악기 모노 WAV 파일을 읽고 입력 조건을 확인합니다. 원본 파일은 변경하지 않습니다.
 2. **음표 추출:** 연주에서 음의 높이와 시작·종료 시간을 추정합니다. 단음뿐 아니라 한 악기에서 동시에 연주된 화음도 지원하는 것을 목표로 합니다.
-3. **음표와 반음 값 검증:** 음표의 MIDI 음높이와 시간을 확인하고, 조 변환에 사용할 반음 이동 값이 올바른지 검사합니다. 현재는 음표 검증만 구현되어 있습니다.
+3. **음표와 반음 값 검증:** 음표의 MIDI 음높이와 시간을 확인하고, 조 변환에 사용할 반음 이동 값이 올바른지 검사합니다.
 4. **조 변환:** 모든 음표를 사용자가 지정한 반음 수만큼 이동합니다. 예를 들어 도·미·솔 화음을 두 반음 올리면 레·파♯·라가 됩니다. 이 기능은 음원에서 원래 조를 자동 판별하는 기능과 구분됩니다.
 5. **악보 생성과 저장:** 변환된 음표를 템포에 맞춰 8분음표 단위로 정리하고 MusicXML 파일로 저장합니다. 기존 파일과 이름이 겹치면 `FileExistsError`가 발생합니다.
 6. **샘플 웹:** 별도 저장소에서 라이브러리를 설치해 호출하고, WAV 업로드·반음 선택·결과 다운로드 흐름을 제공합니다.
@@ -46,20 +46,43 @@ cd pink
 PYTHONPATH=src python3 -c "from music_toolkit.core import validate_notes; validate_notes([{'pitch': 60, 'start': 0.0, 'end': 0.5}]); print('유효한 음표입니다')"
 ```
 
+`summarize_transposition()`은 같은 순서로 전달한 음표의 변환 전후 음높이를 반환합니다.
+개발 중인 저장소를 `python -m pip install -e .`로 설치한 뒤 실행할 수 있습니다.
+기존 TestPyPI 0.1.0 배포본에는 이 함수의 구현이 포함되어 있지 않습니다.
+
+```python
+from music_toolkit import summarize_transposition
+
+original = [{'pitch': 60, 'start': 0.0, 'end': 0.5}]
+changed = [{'pitch': 62, 'start': 0.0, 'end': 0.5}]
+assert summarize_transposition(original, changed) == [(60, 62)]
+```
+
+두 목록이 비어 있으면 `[]`를 반환하고, 길이가 다르면 `ValueError`를 발생시킵니다.
+이 함수는 음높이를 직접 변경하지 않으며 입력을 보존합니다.
+테스트는 `python -m pip install -e . pytest` 후
+`python -m pytest tests/test_summarize_transposition.py`로 실행합니다.
+
 음원 입력부터 악보 생성까지의 예제는 해당 기능 구현 후 추가합니다.
 
 ## 4. Dependencies
 
-`validate_notes()`와 `create_score()`는 Python 표준 라이브러리만 사용합니다. 음원 분석에 사용할 외부 라이브러리는 선정 후 이름과 라이선스를 기록합니다.
+`validate_notes()`, `summarize_transposition()`, `create_score()`는 Python 표준 라이브러리만 사용합니다. 음원 분석에 사용할 외부 라이브러리는 선정 후 이름과 라이선스를 기록합니다.
 
 ## 5. Tests
 
-가상환경을 활성화한 뒤 저장소 루트에서 아래 명령을 실행합니다. 현재 테스트는 정상 음표, 빈 목록, MIDI 음높이 경계와 잘못된 시간을 검증합니다.
+가상환경을 활성화한 뒤 저장소 루트에서 아래 명령을 실행합니다.
 
 ```bash
 python -m pip install -e . pytest
 python -m pytest
 ```
+
+현재 다음 함수의 자동 테스트를 실행합니다.
+
+- `validate_notes()`: 정상 음표, 빈 목록, MIDI 음높이 경계와 잘못된 시간
+- `summarize_transposition()`: 정상 결과, 빈 목록, 길이 불일치와 입력 보존
+- `create_score()`: MusicXML 음높이·길이, 화음·겹친 음과 잘못된 입력
 
 아래는 앞으로 추가할 테스트입니다.
 
