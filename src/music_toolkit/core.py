@@ -134,6 +134,7 @@ def transcribe_notes(samples: list[float], sample_rate: int) -> list[Note]:
 
     Raises:
         ValueError: If samples are empty or the sample rate is not positive.
+        ImportError: If the optional transcription dependencies are missing.
 
     Examples:
         >>> notes = transcribe_notes(samples, 44100)
@@ -141,10 +142,26 @@ def transcribe_notes(samples: list[float], sample_rate: int) -> list[Note]:
         {'pitch': 60, 'start': 0.0, 'end': 0.5}
 
     Note:
-        Transcription can be inaccurate, especially for overlapping notes.
-        This function is not implemented yet.
+        Uses Spotify's Basic Pitch model. Transcription can be inaccurate,
+        especially for overlapping notes. Results are ordered by start time
+        and then MIDI pitch. Silence returns an empty list. Detected notes
+        shorter than 100 milliseconds are filtered out.
     """
-    raise NotImplementedError
+    if not samples:
+        raise ValueError("samples must not be empty")
+    if sample_rate <= 0:
+        raise ValueError("sample_rate must be positive")
+
+    try:
+        from ._transcription import estimate_notes
+    except ModuleNotFoundError as exc:
+        if exc.name not in {"numpy", "onnxruntime", "scipy"}:
+            raise
+        raise ImportError(
+            "Install the transcription dependencies: pip install 'music_toolkit[transcription]'"
+        ) from exc
+
+    return estimate_notes(samples, sample_rate)
 
 
 def transpose_notes(notes: list[Note], semitones: int) -> list[Note]:
