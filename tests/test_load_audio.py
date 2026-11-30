@@ -49,3 +49,21 @@ def test_missing_wav(tmp_path):
 
     with pytest.raises(FileNotFoundError):
         load_audio(str(path))
+
+
+def test_empty_wav(tmp_path):
+    path = tmp_path / "empty.wav"
+    make_wav(path, seconds=0)
+
+    with pytest.raises(ValueError, match="at least one frame"):
+        load_audio(str(path))
+
+
+@pytest.mark.parametrize("missing_bytes", [1, 2])
+def test_truncated_wav(tmp_path, missing_bytes):
+    path = tmp_path / "truncated.wav"
+    make_wav(path)
+    path.write_bytes(path.read_bytes()[:-missing_bytes])
+
+    with pytest.raises(ValueError, match="Truncated WAV"):
+        load_audio(str(path))

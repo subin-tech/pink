@@ -91,6 +91,9 @@ def load_audio(path: str) -> tuple[list[float], int]:
             if channels != 1:
                 raise ValueError("Audio must be mono")
 
+            if frames == 0:
+                raise ValueError("Audio must contain at least one frame")
+
             if sample_rate <= 0 or frames / sample_rate > 30:
                 raise ValueError("Audio must be at most 30 seconds")
 
@@ -98,6 +101,8 @@ def load_audio(path: str) -> tuple[list[float], int]:
                 raise ValueError("Unsupported sample width")
 
             raw = audio.readframes(frames)
+            if len(raw) != frames * channels * sample_width:
+                raise ValueError("Truncated WAV audio data")
 
     except (wave.Error, EOFError) as exc:
         raise ValueError("Unsupported WAV file") from exc
