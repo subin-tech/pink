@@ -6,7 +6,7 @@
 
 ## 1. What it does
 
-MelodifyAI는 악기를 배우는 학생과 취미 연주자가 짧은 연주를 채보하고 원하는 음높이로 바꾸는 작업을 돕는 것을 목표로 합니다. 현재는 음표 정보 검증과 변환 전후 음높이 비교가 구현되어 있으며, 아래 음원 처리와 악보 생성 기능은 개발 계획입니다.
+MelodifyAI는 악기를 배우는 학생과 취미 연주자가 짧은 연주를 채보하고 원하는 음높이로 바꾸는 작업을 돕는 것을 목표로 합니다. 현재 음표 정보 검증, 변환 전후 음높이 비교와 음표 목록을 이용한 MusicXML 악보 생성을 지원합니다.
 
 ### 핵심 기능과 처리 순서
 
@@ -67,7 +67,7 @@ assert summarize_transposition(original, changed) == [(60, 62)]
 
 ## 4. Dependencies
 
-현재 구현된 `validate_notes()`는 Python 표준 라이브러리만 사용합니다. 음원 분석과 MusicXML 생성에 사용할 외부 라이브러리는 선정 후 이름과 라이선스를 기록합니다.
+`validate_notes()`, `summarize_transposition()`, `create_score()`는 Python 표준 라이브러리만 사용합니다. 음원 분석에 사용할 외부 라이브러리는 선정 후 이름과 라이선스를 기록합니다.
 
 ## 5. Tests
 
@@ -78,8 +78,11 @@ python -m pip install -e . pytest
 python -m pytest
 ```
 
-현재 `summarize_transposition()`의 정상 결과, 빈 목록, 길이 불일치, 입력 보존을 검증합니다.
-`validate_notes()` 자동 테스트는 PR #22에서 추가합니다.
+현재 다음 함수의 자동 테스트를 실행합니다.
+
+- `validate_notes()`: 정상 음표, 빈 목록, MIDI 음높이 경계와 잘못된 시간
+- `summarize_transposition()`: 정상 결과, 빈 목록, 길이 불일치와 입력 보존
+- `create_score()`: MusicXML 음높이·길이, 화음·겹친 음과 잘못된 입력
 
 아래는 앞으로 추가할 테스트입니다.
 
@@ -90,7 +93,7 @@ python -m pytest
 - [ ] 통합: WAV 입력부터 MusicXML 저장까지 연결하고 원본 음원이 유지되는지 확인합니다.
 - [ ] 환경: Mac과 Windows의 새 환경에서 설치·실행을 확인하고, 두 운영체제에서 자동 테스트를 실행하도록 구성합니다.
 
-TODO: 실제 테스트 명령, 사용한 샘플, 지원 Python 버전과 검증 결과를 확인 후 기록합니다.
+TODO: 추가 테스트에 사용한 샘플, 검증한 Python 버전과 운영체제별 실행 결과를 기록합니다.
 
 ## 6. Documentation
 
