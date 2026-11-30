@@ -6,7 +6,7 @@
 
 ## 1. What it does
 
-MelodifyAI는 악기를 배우는 학생과 취미 연주자가 짧은 연주를 채보하고 원하는 음높이로 바꾸는 작업을 돕는 것을 목표로 합니다. 현재 음표 정보와 반음 이동 값 검증을 사용할 수 있습니다.
+MelodifyAI는 악기를 배우는 학생과 취미 연주자가 짧은 연주를 채보하고 원하는 음높이로 바꾸는 작업을 돕는 것을 목표로 합니다. 현재 음표 정보와 반음 이동 값을 검증하고, 음표 목록에서 MusicXML 악보를 생성할 수 있습니다.
 
 ### 핵심 기능과 처리 순서
 
@@ -50,7 +50,7 @@ PYTHONPATH=src python3 -c "from music_toolkit.core import validate_notes; valida
 
 ## 4. Dependencies
 
-현재 구현된 `validate_notes()`는 Python 표준 라이브러리만 사용합니다. 음원 분석과 MusicXML 생성에 사용할 외부 라이브러리는 선정 후 이름과 라이선스를 기록합니다.
+`validate_notes()`와 `create_score()`는 Python 표준 라이브러리만 사용합니다. 음원 분석에 사용할 외부 라이브러리는 선정 후 이름과 라이선스를 기록합니다.
 
 ## 5. Tests
 
