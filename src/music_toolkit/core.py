@@ -1,7 +1,4 @@
-"""Proposed interfaces for transcription and score transposition.
-
-Note and semitone validation, transposition summaries, and MusicXML generation and file saving are implemented.
-"""
+"""Process audio input, transcribe notes, transpose pitches, and build and save MusicXML scores."""
 
 from math import floor, isfinite
 from typing import TypedDict
