@@ -1,6 +1,6 @@
 """Proposed interfaces for transcription and score transposition.
 
-Note validation and MusicXML score generation are implemented.
+Note validation, MusicXML score generation, and file saving are implemented.
 """
 
 from math import floor, isfinite
@@ -261,9 +261,13 @@ def save_score(score: str, path: str) -> str:
         'melody_transposed.musicxml'
 
     Note:
-        This function is not implemented yet.
+        The file is created exclusively and written as UTF-8.
     """
-    raise NotImplementedError
+    if not path.endswith(".musicxml"):
+        raise ValueError("destination must end in .musicxml")
+    with open(path, "x", encoding="utf-8", newline="") as destination:
+        destination.write(score)
+    return path
 
 
 
