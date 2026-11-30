@@ -1,6 +1,6 @@
 """Proposed interfaces for transcription and score transposition.
 
-Note validation, transposition summaries, and MusicXML generation are implemented.
+Note and semitone validation, transposition summaries, and MusicXML generation are implemented.
 """
 
 from math import floor, isfinite
@@ -322,6 +322,6 @@ def validate_semitones(semitones: int) -> None:
     Note:
         This function checks only the type of the semitone shift.
         Resulting MIDI pitch ranges are checked separately.
-        This function is not implemented yet.
     """
-    raise NotImplementedError
+    if isinstance(semitones, bool) or not isinstance(semitones, int):
+        raise TypeError("semitones must be an integer")
