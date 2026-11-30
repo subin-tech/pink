@@ -2,11 +2,11 @@
 
 짧은 악기 연주의 음표 추출과 조 변환을 목표로 개발 중인 Python 라이브러리입니다.
 
-> 개발 중인 프로젝트입니다. 조 변환과 MusicXML 파일 저장은 아직 구현되지 않았습니다.
+> 개발 중인 프로젝트입니다.
 
 ## 1. What it does
 
-MelodifyAI는 악기를 배우는 학생과 취미 연주자가 짧은 연주를 채보하고 원하는 음높이로 바꾸는 작업을 돕는 것을 목표로 합니다. 현재 모노 음원 샘플에서 단음과 화음을 채보하고, 음표와 반음 이동 값을 검증하고, 음표 목록에서 MusicXML 문자열을 생성할 수 있습니다.
+MelodifyAI는 악기를 배우는 학생과 취미 연주자가 짧은 연주를 채보하고 원하는 음높이로 바꾸는 작업을 돕는 것을 목표로 합니다. 현재 음표와 반음 이동 값 검증, 변환 전후 음높이 비교, MusicXML 악보 생성을 지원합니다.
 
 ### 핵심 기능과 처리 순서
 
@@ -46,20 +46,44 @@ cd pink
 PYTHONPATH=src python3 -c "from music_toolkit.core import validate_notes; validate_notes([{'pitch': 60, 'start': 0.0, 'end': 0.5}]); print('유효한 음표입니다')"
 ```
 
+`summarize_transposition()`은 같은 순서로 전달한 음표의 변환 전후 음높이를 반환합니다.
+개발 중인 저장소를 `python -m pip install -e .`로 설치한 뒤 실행할 수 있습니다.
+기존 TestPyPI 0.1.0 배포본에는 이 함수의 구현이 포함되어 있지 않습니다.
+
+```python
+from music_toolkit import summarize_transposition
+
+original = [{'pitch': 60, 'start': 0.0, 'end': 0.5}]
+changed = [{'pitch': 62, 'start': 0.0, 'end': 0.5}]
+assert summarize_transposition(original, changed) == [(60, 62)]
+```
+
+두 목록이 비어 있으면 `[]`를 반환하고, 길이가 다르면 `ValueError`를 발생시킵니다.
+이 함수는 음높이를 직접 변경하지 않으며 입력을 보존합니다.
+테스트는 `python -m pip install -e . pytest` 후
+`python -m pytest tests/test_summarize_transposition.py`로 실행합니다.
+
 음원 입력부터 악보 생성까지의 예제는 해당 기능 구현 후 추가합니다.
 
 ## 4. Dependencies
 
-`validate_notes()`와 `create_score()`는 Python 표준 라이브러리만 사용합니다. `transcribe_notes()`는 NumPy(BSD-3-Clause), SciPy(BSD-3-Clause), ONNX Runtime(MIT)과 Spotify의 [Basic Pitch 모델](https://github.com/spotify/basic-pitch/tree/v0.4.0)(Apache-2.0)을 사용합니다. 모델은 패키지에 포함됩니다. 저장소 루트에서 `python -m pip install -e ".[transcription]"`을 실행하면 채보 의존성이 설치됩니다. macOS의 Python 3.10과 3.12에서 채보를 검증했습니다.
+`validate_notes()`, `summarize_transposition()`, `create_score()`는 Python 표준 라이브러리만 사용합니다. `transcribe_notes()`는 NumPy(BSD-3-Clause), SciPy(BSD-3-Clause), ONNX Runtime(MIT)과 Spotify의 [Basic Pitch 모델](https://github.com/spotify/basic-pitch/tree/v0.4.0)(Apache-2.0)을 사용합니다. 모델은 패키지에 포함됩니다. 저장소 루트에서 `python -m pip install -e ".[transcription]"`을 실행하면 채보 의존성이 설치됩니다. macOS의 Python 3.10과 3.12에서 채보를 검증했습니다.
 
 ## 5. Tests
 
-가상환경을 활성화한 뒤 저장소 루트에서 아래 명령을 실행합니다. 음표 검증, MusicXML 생성, 단음·화음 채보와 잘못된 입력 처리를 테스트합니다.
+가상환경을 활성화한 뒤 저장소 루트에서 아래 명령을 실행합니다.
 
 ```bash
 python -m pip install -e ".[transcription]" pytest
 python -m pytest
 ```
+
+현재 다음 함수의 자동 테스트를 실행합니다.
+
+- `validate_notes()`: 정상 음표, 빈 목록, MIDI 음높이 경계와 잘못된 시간
+- `summarize_transposition()`: 정상 결과, 빈 목록, 길이 불일치와 입력 보존
+- `create_score()`: MusicXML 음높이·길이, 화음·겹친 음과 잘못된 입력
+- `transcribe_notes()`: 피아노 단음·화음의 MIDI 음높이, 검출 시각, 무음과 잘못된 입력
 
 아래는 앞으로 추가할 테스트입니다.
 
