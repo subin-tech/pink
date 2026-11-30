@@ -14,3 +14,5 @@
         - save_score
         - validate_semitones
         - validate_audio_input
+
+`save_score()`는 MusicXML 문자열을 새 `.musicxml` 파일에 저장하고 경로를 반환합니다.
