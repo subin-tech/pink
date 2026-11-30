@@ -63,14 +63,15 @@ def load_audio(path: str) -> tuple[list[float], int]:
     """Load a mono WAV recording and normalize audio samples to the range[-1,1].
 
     Args:
-        path (str): Path to a mono WAV file of at most 30 seconds.
+        path (str): Path to a mono WAV file longer than 0 and at most 30 seconds.
 
     Returns:
         tuple[list[float], int]: Audio samples between -1 and 1 and the sample rate in Hz.
 
     Raises:
         FileNotFoundError: If the file does not exist.
-        ValueError: If the file is not a supported mono WAV or exceeds 30 seconds.
+        ValueError: If the file is not a supported mono WAV, contains no frames,
+            contains incomplete audio data, or exceeds 30 seconds.
 
     Examples:
         >>> samples, sample_rate = load_audio("melody.wav")
