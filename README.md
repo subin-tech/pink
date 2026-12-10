@@ -89,8 +89,9 @@ python -m pytest
 - 공개 시험 배포본은 [TestPyPI 0.1.0](https://test.pypi.org/project/music-toolkit/0.1.0/)입니다.
 - `0.2.0`은 WAV 채보·조옮김·MusicXML 저장 기능을 담은 배포 준비 버전입니다. PR의 [Package and release](https://github.com/subin-tech/pink/actions/workflows/release.yml) 실행에서 검증한 wheel과 소스 배포본을 받을 수 있습니다.
 - 병합 후 Actions의 **Package and release → Run workflow**에서 `main`과 배포 대상을 선택합니다. `github`는 [GitHub Releases](https://github.com/subin-tech/pink/releases)에 파일을 올리고, `testpypi`와 `pypi`는 각 패키지 저장소에 올립니다.
-- TestPyPI와 PyPI에는 각각 Trusted Publisher를 등록합니다. GitHub 소유자는 `subin-tech`, 저장소는 `pink`, 워크플로 파일은 `release.yml`, 환경 이름은 각각 `testpypi`와 `pypi`입니다. 저장소의 두 환경에서 배포 브랜치를 `main`으로 제한합니다.
-- TestPyPI 배포 후 새 가상환경에서 `python -m pip install --index-url https://test.pypi.org/simple/ --no-deps "music-toolkit==0.2.0"`으로 배포본을 설치합니다. 이어 `python -m pip install "music-toolkit[transcription]==0.2.0"`으로 채보 의존성을 설치하고 Quick start 예제를 실행합니다.
+- TestPyPI와 PyPI에는 각각 Trusted Publisher를 등록합니다. 배포 이름은 `melodifyai-music-toolkit`이고 Python에서 가져올 때는 `music_toolkit`을 사용합니다. GitHub 소유자는 `subin-tech`, 저장소는 `pink`, 워크플로 파일은 `release.yml`, 환경 이름은 각각 `testpypi`와 `pypi`입니다. 저장소의 두 환경에서 배포 브랜치를 `main`으로 제한합니다.
+- TestPyPI 배포 후 새 가상환경에서 `python -m pip install --index-url https://test.pypi.org/simple/ --no-deps "melodifyai-music-toolkit==0.2.0"`으로 배포본을 설치합니다. 이어 `python -m pip install --index-url https://pypi.org/simple/ numpy scipy onnxruntime`으로 채보 의존성을 설치하고 Quick start 예제를 실행합니다.
+- PyPI 배포 후 별도의 새 가상환경에서 `python -m pip install "melodifyai-music-toolkit[transcription]==0.2.0"`으로 설치하고 같은 예제를 실행합니다.
 
 
 ## 8. Team

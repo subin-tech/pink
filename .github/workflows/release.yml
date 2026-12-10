@@ -36,11 +36,11 @@ jobs:
           python -m twine check --strict dist/*
           version=$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          python -m pip install "./dist/music_toolkit-${version}-py3-none-any.whl[transcription]"
+          python -m pip install "./dist/melodifyai_music_toolkit-${version}-py3-none-any.whl[transcription]"
           python -I -m pytest tests/test_transcribe_notes.py::test_transpose_wav_and_save_musicxml
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: music-toolkit-${{ steps.package.outputs.version }}
+          name: melodifyai-music-toolkit-${{ steps.package.outputs.version }}
           path: dist/
           if-no-files-found: error
 
@@ -53,7 +53,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: music-toolkit-${{ needs.build.outputs.version }}
+          name: melodifyai-music-toolkit-${{ needs.build.outputs.version }}
           path: dist/
       - name: Create GitHub release
         shell: bash
@@ -81,7 +81,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: music-toolkit-${{ needs.build.outputs.version }}
+          name: melodifyai-music-toolkit-${{ needs.build.outputs.version }}
           path: dist/
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
