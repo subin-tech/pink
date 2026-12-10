@@ -2,10 +2,18 @@ from importlib.util import find_spec
 from pathlib import Path
 from struct import iter_unpack
 import wave
+from xml.etree import ElementTree
 
 import pytest
 
-from music_toolkit.core import transcribe_notes, validate_notes
+from music_toolkit.core import (
+    create_score,
+    load_audio,
+    save_score,
+    transcribe_notes,
+    transpose_notes,
+    validate_notes,
+)
 
 
 requires_transcription = pytest.mark.skipif(
@@ -47,3 +55,27 @@ def test_transcribe_notes_returns_empty_for_silence():
 def test_transcribe_notes_rejects_invalid_audio(samples, sample_rate):
     with pytest.raises(ValueError):
         transcribe_notes(samples, sample_rate)
+
+
+@requires_transcription
+def test_transpose_wav_and_save_musicxml(tmp_path):
+    fixture = Path(__file__).with_name("fixtures") / "piano-c-major.wav"
+    wav = tmp_path / fixture.name
+    original_audio = fixture.read_bytes()
+    wav.write_bytes(original_audio)
+    output = tmp_path / "transposed.musicxml"
+
+    samples, sample_rate = load_audio(str(wav))
+    notes = transcribe_notes(samples, sample_rate)
+    transposed = transpose_notes(notes, 2)
+    saved_path = save_score(create_score(transposed), str(output))
+
+    score = ElementTree.parse(output).getroot()
+    pitches = {
+        (pitch.findtext("step"), pitch.findtext("alter", "0"), pitch.findtext("octave"))
+        for pitch in score.findall("./part/measure/note/pitch")
+    }
+    assert score.tag == "score-partwise"
+    assert pitches == {("D", "0", "4"), ("F", "1", "4"), ("A", "0", "4")}
+    assert Path(saved_path) == output
+    assert wav.read_bytes() == original_audio
