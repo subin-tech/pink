@@ -6,7 +6,7 @@
 
 ## 1. What it does
 
-MelodifyAI는 악기를 배우는 학생과 취미 연주자가 짧은 연주를 채보하고 원하는 음높이로 바꾸는 작업을 돕는 것을 목표로 합니다. 현재 음표와 반음 이동 값 검증, 변환 전후 음높이 비교, MusicXML 악보 생성·저장을 지원합니다.
+MelodifyAI는 악기를 배우는 학생과 취미 연주자가 짧은 연주를 채보하고 원하는 음높이로 옮기는 데 사용하는 Python 라이브러리입니다. 단일 악기의 모노 WAV에서 음표를 추출해 반음 단위로 옮기고 MusicXML로 저장합니다.
 
 ### 핵심 기능과 처리 순서
 
@@ -19,51 +19,47 @@ MelodifyAI는 악기를 배우는 학생과 취미 연주자가 짧은 연주를
 
 ### 사용 예시
 
-사용자가 짧은 피아노 연주 파일 `melody.wav`를 입력하고 반음 이동 값으로 `+2`를 선택합니다. 프로그램은 음표를 추정하고 높이를 바꾼 뒤 `melody_transposed.musicxml`로 저장하는 것을 목표로 합니다. 이 흐름은 아직 구현되지 않았습니다.
+[샘플 웹](https://melodifyai-web.vercel.app/)에서 피아노 화음 예제를 선택하고 `+2`로 변환하면 레4·파♯4·라4가 담긴 MusicXML 파일을 내려받을 수 있습니다.
 
 ### 지원 범위와 한계
 
 - 첫 버전은 단일 악기 모노 WAV와 30초 이내의 음원을 대상으로 합니다. 여러 악기가 섞인 음원에서 악기를 분리하는 기능, 영상 링크 입력과 악보 이미지 인식은 범위 밖입니다.
 - 녹음 상태와 겹친 음에 따라 채보 오류가 발생할 수 있습니다. 8분음표 단위로 정리할 때 원래 연주 시점과 차이가 생길 수 있으므로 사용자가 결과를 직접 확인해야 합니다.
-- macOS와 Windows에서 실행하는 것을 목표로 하며, 실제 지원 버전과 동작 여부는 각각 검증한 뒤 기록합니다.
+- Python 3.12의 Ubuntu·macOS·Windows 환경에서 WAV→MusicXML 변환을 검증했습니다.
 
 ## 2. Installation
 
-패키징과 TestPyPI 배포를 준비 중입니다. 아직 `pip install`로 설치할 수 없습니다.
-
-현재 구현된 코드를 확인하려면 저장소를 복제한 뒤 프로젝트 폴더에서 아래 Quick start를 실행합니다.
+Python 3.12 가상환경을 활성화한 뒤, 최신 소스를 복제하고 채보 의존성과 함께 설치합니다.
 
 ```bash
 git clone https://github.com/subin-tech/pink.git
 cd pink
+python -m pip install -e ".[transcription]"
 ```
+
+[TestPyPI 0.1.0](https://test.pypi.org/project/music-toolkit/0.1.0/)은 초기 시험 배포본입니다. 아래 전체 예제는 이 저장소에서 설치한 버전을 사용합니다.
 
 ## 3. Quick start
 
-현재 구현된 `validate_notes()`는 MIDI 음높이와 시작·종료 시간이 유효한지 확인합니다. 아래 명령은 macOS 또는 Linux 터미널에서 저장소 루트를 기준으로 실행합니다.
-
-```bash
-PYTHONPATH=src python3 -c "from music_toolkit.core import validate_notes; validate_notes([{'pitch': 60, 'start': 0.0, 'end': 0.5}]); print('유효한 음표입니다')"
-```
-
-`summarize_transposition()`은 같은 순서로 전달한 음표의 변환 전후 음높이를 반환합니다.
-개발 중인 저장소를 `python -m pip install -e .`로 설치한 뒤 실행할 수 있습니다.
-기존 TestPyPI 0.1.0 배포본에는 이 함수의 구현이 포함되어 있지 않습니다.
+저장소 루트에서 Python을 열고 다음 예제를 실행합니다. 예제는 피아노 화음을 두 반음 올려 새 파일에 저장합니다.
 
 ```python
-from music_toolkit import summarize_transposition
+from music_toolkit.core import (
+    create_score,
+    load_audio,
+    save_score,
+    transcribe_notes,
+    transpose_notes,
+)
 
-original = [{'pitch': 60, 'start': 0.0, 'end': 0.5}]
-changed = [{'pitch': 62, 'start': 0.0, 'end': 0.5}]
-assert summarize_transposition(original, changed) == [(60, 62)]
+samples, sample_rate = load_audio("tests/fixtures/piano-c-major.wav")
+notes = transcribe_notes(samples, sample_rate)
+transposed = transpose_notes(notes, 2)
+print(save_score(create_score(transposed), "transposed.musicxml"))
 ```
 
-두 목록이 비어 있으면 `[]`를 반환하고, 길이가 다르면 `ValueError`를 발생시킵니다.
-이 함수는 음높이를 직접 변경하지 않으며 입력을 보존합니다.
-테스트는 `python -m pip install -e . pytest` 후
-`python -m pytest tests/test_summarize_transposition.py`로 실행합니다.
+출력된 `transposed.musicxml`을 악보 편집기에서 열 수 있습니다. 같은 이름의 파일이 이미 있으면 다른 경로를 지정합니다. 변환 전후의 MIDI 음높이를 비교하려면 `summarize_transposition(notes, transposed)`를 호출합니다.
 
-음원 입력부터 악보 생성까지의 예제는 해당 기능 구현 후 추가합니다.
 
 ## 4. Dependencies
 
@@ -78,41 +74,24 @@ python -m pip install -e ".[transcription]" pytest
 python -m pytest
 ```
 
-현재 다음 함수의 자동 테스트를 실행합니다.
+음원 입력과 오류 처리, 음표·반음 값 검증, 단음·화음 채보, 조옮김과 요약, MusicXML 생성·저장을 검증합니다. 통합 테스트는 CC0 피아노 WAV를 두 반음 올려 저장한 MusicXML과 원본 WAV를 확인합니다. GitHub Actions는 Ubuntu·macOS·Windows에서 Python 3.12로 같은 테스트를 실행하도록 설정돼 있습니다.
 
-- `validate_notes()`: 정상 음표, 빈 목록, MIDI 음높이 경계와 잘못된 시간
-- `summarize_transposition()`: 정상 결과, 빈 목록, 길이 불일치와 입력 보존
-- `create_score()`: MusicXML 음높이·길이, 화음·겹친 음과 잘못된 입력
-- `transcribe_notes()`: 피아노 단음·화음의 MIDI 음높이, 검출 시각, 무음과 잘못된 입력
-
-아래는 앞으로 추가할 테스트입니다.
-
-- [ ] 음원 입력: 정상 모노 WAV, 30초 경계, 초과 길이, 스테레오, 잘못된 형식과 누락된 파일을 확인합니다.
-- [x] 채보: CC0 피아노 단음·화음 샘플의 MIDI 음높이와 시작 시각을 확인하고, 종료 시각이 녹음 범위 안에 있는지 검사합니다.
-- [ ] 조 변환: 양수·음수·0반음 이동, 화음, MIDI 음높이 0과 127의 경계, 범위 초과 오류를 확인합니다.
-- [ ] 악보 생성·저장: 고정 템포와 8분음표 단위 변환, 겹친 음, 잘못된 입력, 파일 중복을 시험하고 생성한 MusicXML을 악보 편집기에서 엽니다.
-- [ ] 통합: WAV 입력부터 MusicXML 저장까지 연결하고 원본 음원이 유지되는지 확인합니다.
-- [ ] 환경: Mac과 Windows의 새 환경에서 설치·실행을 확인하고, 두 운영체제에서 자동 테스트를 실행하도록 구성합니다.
-
-TODO: 추가 테스트에 사용한 샘플, 검증한 Python 버전과 운영체제별 실행 결과를 기록합니다.
 
 ## 6. Documentation
 
 - [문서 사이트](https://subin-tech.github.io/pink/)
 - [API 문서](https://subin-tech.github.io/pink/api/)
 - [프로젝트 제안서](docs/proposal.md)
+- [샘플 웹](https://melodifyai-web.vercel.app/) · [샘플 웹 소스](https://github.com/gosu1/melodifyai-web) (팀원용)
 
 ## 7. Release
 
-TODO: 패키징과 배포를 진행하고 확인된 버전·링크를 추가합니다.
+- 공개 시험 배포본은 [TestPyPI 0.1.0](https://test.pypi.org/project/music-toolkit/0.1.0/)입니다.
+- `0.2.0`은 WAV 채보·조옮김·MusicXML 저장 기능을 담은 배포 준비 버전입니다. PR의 [Package and release](https://github.com/subin-tech/pink/actions/workflows/release.yml) 실행에서 검증한 wheel과 소스 배포본을 받을 수 있습니다.
+- 병합 후 Actions의 **Package and release → Run workflow**에서 `main`과 배포 대상을 선택합니다. `github`는 [GitHub Releases](https://github.com/subin-tech/pink/releases)에 파일을 올리고, `testpypi`와 `pypi`는 각 패키지 저장소에 올립니다.
+- TestPyPI와 PyPI에는 각각 Trusted Publisher를 등록합니다. GitHub 소유자는 `subin-tech`, 저장소는 `pink`, 워크플로 파일은 `release.yml`, 환경 이름은 각각 `testpypi`와 `pypi`입니다. 저장소의 두 환경에서 배포 브랜치를 `main`으로 제한합니다.
+- TestPyPI 배포 후 새 가상환경에서 `python -m pip install --index-url https://test.pypi.org/simple/ --no-deps "music-toolkit==0.2.0"`으로 배포본을 설치합니다. 이어 `python -m pip install "music-toolkit[transcription]==0.2.0"`으로 채보 의존성을 설치하고 Quick start 예제를 실행합니다.
 
-- [ ] 배포 이름과 import 이름을 정하고, `pyproject.toml`에 버전과 실제 의존성을 기록합니다.
-- [ ] 소스 배포본과 wheel을 빌드하고 내용과 설치 가능 여부를 확인합니다. 생성된 `dist/` 파일은 저장소에 올리지 않습니다.
-- [ ] 팀장이 TestPyPI에 시험 배포하고, 다른 팀원이 저장소 밖의 새 가상환경에서 설치·import·실행을 확인합니다.
-- [ ] Mac과 Windows에서 지원 Python 버전과 의존성 설치, 자동 테스트 및 실제 실행 결과를 확인합니다.
-- [ ] 기능과 문서가 준비되면 버전과 변경 내역을 정리하고 GitHub Release 및 실제 PyPI 배포를 진행합니다.
-
-TODO: 검증 전에는 배포가 완료되었다고 표시하지 않습니다. API 토큰은 저장소나 팀 대화에 공유하지 않습니다.
 
 ## 8. Team
 
